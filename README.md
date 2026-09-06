@@ -26,7 +26,11 @@ An AI-first commerce platform that demonstrates how AI can manage commerce opera
 
 - Create Product
 - Get Products
+- Get Product By ID
+- Search Products
 - Update Product
+- Activate Product
+- Archive Product
 - Delete Product
 
 ## Deployment
