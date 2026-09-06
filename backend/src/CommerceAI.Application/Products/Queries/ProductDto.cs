@@ -1,4 +1,4 @@
-namespace CommerceAI.Application.Products.Queries.GetProducts;
+namespace CommerceAI.Application.Products.Queries;
 
 public sealed record ProductDto(
     Guid Id,

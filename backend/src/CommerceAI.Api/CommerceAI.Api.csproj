@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CommerceAI.Application\CommerceAI.Application.csproj" />
     <ProjectReference Include="..\CommerceAI.Infrastructure\CommerceAI.Infrastructure.csproj" />
+    <ProjectReference Include="..\CommerceAI.AI\CommerceAI.AI.csproj" />
   </ItemGroup>
 
 </Project>

@@ -15,6 +15,10 @@ public interface IProductRepository
         Guid id,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Product>> SearchAsync(
+        string searchTerm,
+        CancellationToken cancellationToken = default);
+
     Task UpdateAsync(
         Product product,
         CancellationToken cancellationToken = default);

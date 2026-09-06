@@ -1,5 +1,8 @@
 using CommerceAI.Api.Endpoints;
 using CommerceAI.Infrastructure;
+using CommerceAI.AI.Clients;
+using CommerceAI.AI.Tools;
+using CommerceAI.AI.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Services
@@ -21,6 +24,10 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddSingleton<OpenAIClientFactory>();
+builder.Services.AddScoped<ProductToolExecutor>();
+builder.Services.AddScoped<AIChatService>();
+
 var app = builder.Build();
 app.UseCors("Frontend");
 
@@ -35,6 +42,20 @@ if (app.Environment.IsDevelopment())
 
 app.MapProductEndpoints();
 app.MapChatEndpoints();
+
+app.MapGet("/api/ai/test", async (OpenAIClientFactory clientFactory) =>
+{
+    var client = clientFactory.Create();
+
+    var response = await client.CreateResponseAsync(
+        "gpt-5-mini",
+        "Say hello in one short sentence.");
+
+    return Results.Ok(new
+    {
+        response = response.Value.GetOutputText()
+    });
+});
 
 // Health endpoint
 app.MapGet("/", () =>

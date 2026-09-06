@@ -36,6 +36,28 @@ public sealed class ProductRepository(ApplicationDbContext context) : IProductRe
                 cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Product>> SearchAsync(
+    string searchTerm,
+    CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return [];
+        }
+
+        var pattern = $"%{searchTerm.Trim()}%";
+
+        return await _context.Products
+            .AsNoTracking()
+            .Where(p =>
+                EF.Functions.ILike(p.Name, pattern) ||
+                EF.Functions.ILike(p.SKU, pattern) ||
+                EF.Functions.ILike(p.Description, pattern) ||
+                EF.Functions.ILike(p.CategoryName, pattern))
+            .OrderBy(p => p.Name)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task UpdateAsync(
     Product product,
     CancellationToken cancellationToken = default)

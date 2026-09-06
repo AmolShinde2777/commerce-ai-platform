@@ -24,13 +24,40 @@ public sealed class UpdateProductHandler
             return false;
         }
 
-        product.UpdateName(command.Name);
-        product.UpdateSku(command.SKU);
-        product.UpdateDescription(command.Description);
-        product.UpdatePrice(command.Price);
-        product.UpdateQuantity(command.QuantityInStock);
-        product.UpdateCategory(command.CategoryName);
-        product.UpdateImage(command.ImageUrl);
+        if (command.Name is not null)
+        {
+            product.UpdateName(command.Name);
+        }
+
+        if (command.SKU is not null)
+        {
+            product.UpdateSku(command.SKU);
+        }
+
+        if (command.Description is not null)
+        {
+            product.UpdateDescription(command.Description);
+        }
+
+        if (command.Price.HasValue)
+        {
+            product.UpdatePrice(command.Price.Value);
+        }
+
+        if (command.QuantityInStock.HasValue)
+        {
+            product.UpdateQuantity(command.QuantityInStock.Value);
+        }
+
+        if (command.CategoryName is not null)
+        {
+            product.UpdateCategory(command.CategoryName);
+        }
+
+        if (command.ImageUrl is not null)
+        {
+            product.UpdateImage(command.ImageUrl);
+        }
 
         await _productRepository.UpdateAsync(
             product,

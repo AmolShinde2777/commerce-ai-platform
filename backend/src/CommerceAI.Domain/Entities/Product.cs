@@ -48,15 +48,24 @@ public class Product
         Status = ProductStatus.Draft;
     }
 
-    public Product(string name, string sKU, string description, decimal price, int quantityInStock, string categoryName, string imageUrl)
+    public Product(
+        string name,
+        string sku,
+        string description,
+        decimal price,
+        int quantityInStock,
+        string categoryName,
+        string imageUrl)
     {
-        Name = name;
-        SKU = sKU;
-        Description = description;
-        Price = price;
-        QuantityInStock = quantityInStock;
-        CategoryName = categoryName;
-        ImageUrl = imageUrl;
+        UpdateName(name);
+        UpdateSku(sku);
+        UpdateDescription(description);
+        UpdatePrice(price);
+        UpdateQuantity(quantityInStock);
+        UpdateCategory(categoryName);
+        UpdateImage(imageUrl);
+
+        Status = ProductStatus.Draft;
     }
 
     public void UpdateName(string name)
