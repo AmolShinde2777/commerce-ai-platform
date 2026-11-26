@@ -3,6 +3,9 @@ using System.Text.Json.Serialization;
 using CommerceAI.Application.Products.Queries.GetProductById;
 using CommerceAI.Application.Products.Queries.GetProducts;
 using CommerceAI.Application.Products.Queries.SearchProducts;
+using CommerceAI.Application.Products.Commands.UpdateProduct;
+using CommerceAI.Application.Products.Commands.ActivateProduct;
+using CommerceAI.Application.Products.Commands.ArchiveProduct;
 
 namespace CommerceAI.AI.Tools;
 
@@ -10,17 +13,26 @@ public sealed class ProductToolExecutor
 {
     private readonly GetProductsHandler _getProductsHandler;
     private readonly GetProductByIdHandler _getProductByIdHandler;
+    private readonly UpdateProductHandler _updateProductHandler;
+    private readonly ActivateProductHandler _activateProductHandler;
+    private readonly ArchiveProductHandler _archiveProductHandler;
 
     private readonly SearchProductsHandler _searchProductsHandler;
 
     public ProductToolExecutor(
     GetProductsHandler getProductsHandler,
     GetProductByIdHandler getProductByIdHandler,
-    SearchProductsHandler searchProductsHandler)
+    SearchProductsHandler searchProductsHandler,
+    UpdateProductHandler updateProductHandler,
+    ActivateProductHandler activateProductHandler,
+    ArchiveProductHandler archiveProductHandler)
 {
     _getProductsHandler = getProductsHandler;
     _getProductByIdHandler = getProductByIdHandler;
     _searchProductsHandler = searchProductsHandler;
+    _updateProductHandler = updateProductHandler;
+    _activateProductHandler = activateProductHandler;
+    _archiveProductHandler = archiveProductHandler;
 }
 
     public async Task<string> ExecuteAsync(
@@ -43,9 +55,168 @@ public sealed class ProductToolExecutor
                     functionArguments,
                     cancellationToken),
 
+            "update_product" =>
+                await ExecuteUpdateProductAsync(
+                    functionArguments,
+                    cancellationToken),
+
+            "activate_product" =>
+                await ExecuteActivateProductAsync(
+                    functionArguments,
+                    cancellationToken),
+
+            "archive_product" =>
+                await ExecuteArchiveProductAsync(
+                    functionArguments,
+                    cancellationToken),
             _ => throw new InvalidOperationException(
                 $"Unknown AI function: {functionName}")
         };
+    }
+
+    private async Task<string> ExecuteUpdateProductAsync(
+        BinaryData functionArguments,
+        CancellationToken cancellationToken)
+    {
+        var arguments = JsonSerializer.Deserialize<UpdateProductArguments>(
+            functionArguments.ToString());
+
+        if (arguments is null)
+        {
+            throw new InvalidOperationException(
+                "Invalid arguments for update_product.");
+        }
+
+        if (string.IsNullOrWhiteSpace(arguments.Id))
+        {
+            throw new InvalidOperationException(
+                "The product ID is required.");
+        }
+
+        if (!Guid.TryParse(arguments.Id, out var productId))
+        {
+            throw new InvalidOperationException(
+                "The product ID must be a valid GUID.");
+        }
+
+        var updated = await _updateProductHandler.HandleAsync(
+            new UpdateProductCommand(
+                productId,
+                arguments.Name,
+                arguments.Sku,
+                arguments.Description,
+                arguments.Price,
+                arguments.QuantityInStock,
+                arguments.CategoryName,
+                arguments.ImageUrl),
+            cancellationToken);
+
+        if (!updated)
+        {
+            return JsonSerializer.Serialize(new
+            {
+                success = false,
+                error = "Product not found."
+            });
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            success = true,
+            productId
+        });
+    }
+
+    private async Task<string> ExecuteActivateProductAsync(
+        BinaryData functionArguments,
+        CancellationToken cancellationToken)
+    {
+        var arguments = JsonSerializer.Deserialize<ActivateProductArguments>(
+            functionArguments.ToString());
+
+        if (arguments is null)
+        {
+            throw new InvalidOperationException(
+                "Invalid arguments for activate_product.");
+        }
+
+        if (string.IsNullOrWhiteSpace(arguments.Id))
+        {
+            throw new InvalidOperationException(
+                "The product ID is required.");
+        }
+
+        if (!Guid.TryParse(arguments.Id, out var productId))
+        {
+            throw new InvalidOperationException(
+                "The product ID must be a valid GUID.");
+        }
+
+        var activated = await _activateProductHandler.HandleAsync(
+            new ActivateProductCommand(productId),
+            cancellationToken);
+
+        if (!activated)
+        {
+            return JsonSerializer.Serialize(new
+            {
+                success = false,
+                error = "Product not found."
+            });
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            success = true,
+            productId,
+            status = "Active"
+        });
+    }
+
+    private async Task<string> ExecuteArchiveProductAsync(
+        BinaryData functionArguments,
+        CancellationToken cancellationToken)
+    {
+        var arguments = JsonSerializer.Deserialize<ArchiveProductArguments>(
+            functionArguments.ToString());
+
+        if (arguments is null)
+        {
+            throw new InvalidOperationException(
+                "Invalid arguments for archive_product.");
+        }
+
+        if (string.IsNullOrWhiteSpace(arguments.Id))
+        {
+            throw new InvalidOperationException(
+                "The product ID is required.");
+        }
+
+        if (!Guid.TryParse(arguments.Id, out var productId))
+        {
+            throw new InvalidOperationException(
+                "The product ID must be a valid GUID.");
+        }
+
+        var archived = await _archiveProductHandler.HandleAsync(
+            new ArchiveProductCommand(productId),
+            cancellationToken);
+
+        if (!archived)
+        {
+            return JsonSerializer.Serialize(new
+            {
+                success = false,
+                error = "Product not found."
+            });
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            success = true,
+            productId,
+            status = "Archived"
+        });
     }
 
     private async Task<string> ExecuteGetProductsAsync(
@@ -119,6 +290,22 @@ public sealed class ProductToolExecutor
     private sealed record SearchProductsArguments(
     [property: JsonPropertyName("query")] string Query);
 
+    private sealed record ActivateProductArguments(
+    [property: JsonPropertyName("id")] string Id);
+
+    private sealed record ArchiveProductArguments(
+    [property: JsonPropertyName("id")] string Id);
+
     private sealed record GetProductArguments(
     [property: JsonPropertyName("id")] string Id);
+
+    private sealed record UpdateProductArguments(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string? Name,
+    [property: JsonPropertyName("sku")] string? Sku,
+    [property: JsonPropertyName("description")] string? Description,
+    [property: JsonPropertyName("price")] decimal? Price,
+    [property: JsonPropertyName("quantityInStock")] int? QuantityInStock,
+    [property: JsonPropertyName("categoryName")] string? CategoryName,
+    [property: JsonPropertyName("imageUrl")] string? ImageUrl);
 }

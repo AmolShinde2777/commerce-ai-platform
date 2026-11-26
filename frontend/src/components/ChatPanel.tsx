@@ -8,7 +8,7 @@ interface Message {
 }
 
 interface ChatResponse {
-  message: string;
+  response: string;
 }
 
 const API_BASE_URL =
@@ -72,7 +72,7 @@ function ChatPanel() {
         {
           id: Date.now() + 1,
           role: 'assistant',
-          content: data.message,
+          content: data.response,
         },
       ]);
     } catch (error) {

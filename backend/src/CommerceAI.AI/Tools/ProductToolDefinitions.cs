@@ -63,4 +63,114 @@ public static class ProductToolDefinitions
                 }
                 """),
             strictModeEnabled: true);
+
+    public static FunctionTool UpdateProduct { get; } =
+        ResponseTool.CreateFunctionTool(
+            functionName: "update_product",
+            functionDescription:
+                "Updates one or more fields of an existing product. " +
+                "Use this tool when the user explicitly asks to change product information such as price, name, description, SKU, quantity, category, or image.",
+            functionParameters: BinaryData.FromString(
+                """
+                {
+                "type": "object",
+                "properties": {
+                    "id": {
+                    "type": "string",
+                    "description": "The unique ID of the product."
+                    },
+                    "name": {
+                    "type": ["string", "null"],
+                    "description": "The new product name."
+                    },
+                    "sku": {
+                    "type": ["string", "null"],
+                    "description": "The new product SKU."
+                    },
+                    "description": {
+                    "type": ["string", "null"],
+                    "description": "The new product description."
+                    },
+                    "price": {
+                    "type": ["number", "null"],
+                    "description": "The new product price."
+                    },
+                    "quantityInStock": {
+                    "type": ["integer", "null"],
+                    "description": "The new quantity available in stock."
+                    },
+                    "categoryName": {
+                    "type": ["string", "null"],
+                    "description": "The new product category."
+                    },
+                    "imageUrl": {
+                    "type": ["string", "null"],
+                    "description": "The new product image URL."
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "sku",
+                    "description",
+                    "price",
+                    "quantityInStock",
+                    "categoryName",
+                    "imageUrl"
+                ],
+                "additionalProperties": false
+                }
+                """),
+            strictModeEnabled: true);
+
+    public static FunctionTool ActivateProduct { get; } =
+        ResponseTool.CreateFunctionTool(
+            functionName: "activate_product",
+            functionDescription:
+                "Activates a product so it becomes Active in the catalog. " +
+                "Use this tool only when the user explicitly asks to activate or publish a product. " +
+                "This changes the product's lifecycle status; update_product cannot do that.",
+            functionParameters: BinaryData.FromString(
+                """
+                {
+                "type": "object",
+                "properties": {
+                    "id": {
+                    "type": "string",
+                    "description": "The unique ID of the product to activate."
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "additionalProperties": false
+                }
+                """),
+            strictModeEnabled: true);
+
+    public static FunctionTool ArchiveProduct { get; } =
+        ResponseTool.CreateFunctionTool(
+            functionName: "archive_product",
+            functionDescription:
+                "Archives a product so it becomes Archived and is retired from the catalog. " +
+                "Use this tool only when the user explicitly asks to archive a product. " +
+                "This changes the product's lifecycle status; update_product cannot do that. " +
+                "It does not delete the product.",
+            functionParameters: BinaryData.FromString(
+                """
+                {
+                "type": "object",
+                "properties": {
+                    "id": {
+                    "type": "string",
+                    "description": "The unique ID of the product to archive."
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "additionalProperties": false
+                }
+                """),
+            strictModeEnabled: true);
 }

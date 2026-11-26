@@ -2,3 +2,6 @@
 **/obj/
 
 .vs/
+
+# Local-only learning docs
+docs/

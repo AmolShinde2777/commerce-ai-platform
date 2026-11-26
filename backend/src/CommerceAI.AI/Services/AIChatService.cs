@@ -62,7 +62,10 @@ public sealed class AIChatService
                 {
                     ProductToolDefinitions.GetProducts,
                     ProductToolDefinitions.GetProduct,
-                    ProductToolDefinitions.SearchProducts
+                    ProductToolDefinitions.SearchProducts,
+                    ProductToolDefinitions.UpdateProduct,
+                    ProductToolDefinitions.ActivateProduct,
+                    ProductToolDefinitions.ArchiveProduct
                 }
             };
 
